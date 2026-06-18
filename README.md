@@ -1,5 +1,12 @@
 # awsummary
 
+[![CI](https://github.com/lxpause/awsummary/actions/workflows/scan.yml/badge.svg)](https://github.com/lxpause/awsummary/actions/workflows/scan.yml)
+[![codecov](https://codecov.io/gh/lxpause/awsummary/branch/main/graph/badge.svg)](https://codecov.io/gh/lxpause/awsummary)
+![Python](https://img.shields.io/badge/python-3.11%2B-blue)
+![License](https://img.shields.io/github/license/lxpause/awsummary)
+![Release](https://img.shields.io/github/v/release/lxpause/awsummary)
+
+
 AWS inventory, reporting and audit CLI focused on DevSecOps best practices.
 
 ## Overview
