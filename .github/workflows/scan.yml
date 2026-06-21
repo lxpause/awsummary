@@ -1,45 +1,41 @@
-name: Security Scan
+name: Scan
 
 on:
   push:
+    branches: [main,dev]
   pull_request:
-
-permissions:
-  id-token: write
-  contents: read
+    branches: [main,dev]
 
 jobs:
   scan:
     runs-on: ubuntu-latest
-
+    strategy:
+      matrix:
+        python-version: ['3.11', '3.12']
+    
     steps:
       - uses: actions/checkout@v4
-
-      - name: Setup Python
-        uses: actions/setup-python@v5
+      
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v4
         with:
-          python-version: "3.12"
-
-      - name: Install
+          python-version: ${{ matrix.python-version }}
+          cache: 'pip'
+      
+      - name: Install dependencies
         run: |
-          python -m pip install --upgrade pip
-          pip install -r requirements.txt
-
-      - name: Ruff
-        run: ruff check .
-
-      - name: Bandit
-        run: bandit -r src
-
-      - name: Pip Audit
+          pip install --upgrade pip
+          pip install -e .
+          pip install pytest pytest-cov ruff bandit pip-audit
+      
+      - name: Ruff check
+        run: ruff check src/ tests/
+      
+      - name: Bandit scan
+        run: bandit -r src/
+      
+      - name: pip-audit
         run: pip-audit
-
-      - name: Pytest
-        run: pytest -v
-
-      - name: Configure AWS Credentials (OIDC)
-        if: github.ref == 'refs/heads/main'
-        uses: aws-actions/configure-aws-credentials@v4
-        with:
-          role-to-assume: ${{ secrets.AWS_OIDC_ROLE_ARN }}
-          aws-region: eu-west-1
+      
+      - name: Run tests
+        run: pytest tests/ -v --cov=src/awsummary
